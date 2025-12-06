@@ -1,4 +1,4 @@
-import crypto from 'crypto';
+import crypto from "crypto";
 
 const usersById = new Map();
 const sessions = new Map();
@@ -10,7 +10,7 @@ function createUser(username) {
     id,
     username,
     wechat: { isBound: false, openid: null, unionid: null },
-    balance: 5000
+    balance: 5000,
   };
   usersById.set(id, user);
   return user;
@@ -42,29 +42,34 @@ export function clearSession(sessionId) {
   sessions.delete(sessionId);
 }
 
-export function bindWechat(userId, { openid, unionid }) {
+export function bindWechat(userId, { openid, unionid, ...wechatUserInfo }) {
   const user = getUserById(userId);
   if (!user) {
-    throw new Error('user not found when binding wechat');
+    throw new Error("user not found when binding wechat");
   }
-  user.wechat = { isBound: true, openid, unionid: unionid || null };
+  user.wechat = {
+    isBound: true,
+    openid,
+    unionid: unionid || null,
+    ...wechatUserInfo,
+  };
   return user;
 }
 
 export function recordWithdrawal({ userId, amount, note }) {
   const user = getUserById(userId);
   if (!user) {
-    throw new Error('cannot withdraw for missing user');
+    throw new Error("cannot withdraw for missing user");
   }
   if (!user.wechat.isBound) {
-    throw new Error('wechat not bound');
+    throw new Error("wechat not bound");
   }
   const tx = {
     id: crypto.randomUUID(),
     userId,
     amount,
     note,
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
   };
   withdrawals.push(tx);
   user.balance -= amount;
